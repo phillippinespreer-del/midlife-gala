@@ -139,7 +139,7 @@ function card(html,dir){
   battery();return c;
 }
 
-function go(n,dir){step=n;render(dir||1)}
+function go(n,dir){try{document.activeElement&&document.activeElement.blur()}catch(e){}step=n;render(dir||1)}
 
 function render(dir){
   const f=flow();
@@ -179,7 +179,7 @@ function render(dir){
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};
   if(q.t==='text'){
-    const i=c.querySelector('#in');if(matchMedia('(hover:hover) and (pointer:fine)').matches)setTimeout(()=>i.focus({preventScroll:true}),480);
+    const i=c.querySelector('#in');
     i.oninput=()=>{a[q.id]=i.value.trim();if(nx&&!q.req)nx.textContent=a[q.id]?'Weiter':'Überspringen'};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const mm=c.querySelector('#mail');if(mm&&!a.mail)mm.focus();else next()}};
     const m=c.querySelector('#mail');if(m){m.oninput=()=>{a.mail=m.value.trim()};m.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}}}
