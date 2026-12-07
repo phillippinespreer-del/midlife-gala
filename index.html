@@ -92,7 +92,7 @@ const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich
 const Q=[
  {id:'name',e:'1338172768',t:'text',req:true,lbl:'Zu dir',h:'Wie heißt du?',s:'Vorname reicht fürs Namensschild.',ph:'z. B. Kim',lcd:'Verbindung wird hergestellt …'},
  {id:'zu',e:'1605151457',t:'one',req:true,lbl:'Die große Frage',h:'Kommst du zur Gala?',s:'Besser is’ das.',o:[YES,MAYBE,NO],lcd:'Herzklopfen …'},
- {id:'mit',e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder mit Begleitung?',s:'Du darfst gern jemanden mitbringen. Bitte leite den Link weiter: Jede/r füllt einmal für sich aus.',o:['Allein','Mit Partner/in'],lab:['Allein','Mit Begleitung'],lcd:'Gästeliste wird erweitert'},
+ {id:'mit',e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder seid ihr zu zweit?',s:'Partner/innen sind natürlich mit eingeladen. Bitte leite den Link weiter, falls deine andere Hälfte die Einladung nicht selbst bekommen hat.',o:['Allein','Mit Partner/in'],lab:['Allein','Zu zweit'],lcd:'Gästeliste wird erweitert'},
  {id:'beg',e:'893482799',t:'text',lbl:'Plus eins',h:'Wie heißt deine Begleitung?',s:'Vorname reicht. Sie oder er füllt trotzdem selbst aus.',ph:'z. B. Alex',show:a=>a.mit==='Mit Partner/in',lcd:'Herz-Emoji gesendet'},
  {id:'essen',e:'189399144',t:'multi',other:true,lbl:'Buffet-Radar',h:'Was isst du nicht?',s:'Mehrfachwahl. Mit 40 verträgt man ja nicht mehr alles.',o:['Nix, ich esse alles','Vegetarisch','Vegan','Glutenfrei','Laktosefrei'],lcd:'Magen wird kalibriert'},
  {id:'crisis',e:'1983713763',t:'text',lbl:'Fürs Namensschild',h:'Deine Traum-Midlife-Crisis?',s:'Porsche? Tattoo? Auswandern nach Lissabon? Kommt auf dein Namensschild.',ph:'z. B. Surfen lernen in Portugal',lcd:'Krise wird geladen …'},
