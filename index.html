@@ -26,8 +26,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Playfair Dis
 .lcd{margin-top:14px;background:var(--lcd);color:var(--lcdink);border-radius:6px;padding:8px 12px;font-family:VT323,monospace;font-size:22px;line-height:1;box-shadow:inset 0 0 0 3px #0d0a07,0 0 0 4px var(--case)}
 .lcdrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bars{display:flex;gap:3px;align-items:flex-end}.bars i{width:4px;background:var(--lcdink);display:block}
-.batt{display:flex;align-items:center;gap:6px}
-.cell{display:flex;gap:2px;border:2px solid var(--lcdink);padding:2px;width:76px}
+.batt{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cell{display:flex;gap:2px;border:2px solid var(--lcdink);padding:2px;width:52px;flex:none}#pct{font-size:19px}
 .cell i{height:9px;background:var(--lcdink);display:block;transition:width .6s ease}
 .nub{width:3px;height:8px;background:var(--lcdink);margin-left:-6px}
 .msg{margin-top:6px;border-top:2px solid var(--lcdink);padding-top:6px;min-height:22px}
@@ -72,7 +72,7 @@ input[type=text]:focus,.opt:focus-visible,.btn:focus-visible,.back:focus-visible
     <div class="lcd" aria-live="polite">
       <div class="lcdrow">
         <div class="bars" aria-hidden="true"><i style="height:5px"></i><i style="height:9px"></i><i style="height:13px"></i><i style="height:17px"></i></div>
-        <div class="batt"><span id="pct">40 %</span><div class="cell" aria-hidden="true"><i id="fill" style="width:40%"></i></div><div class="nub" aria-hidden="true"></div></div>
+        <div class="batt"><span id="pct">Vorfreude 40 %</span><div class="cell" aria-hidden="true"><i id="fill" style="width:40%"></i></div><div class="nub" aria-hidden="true"></div></div>
       </div>
       <div class="msg" id="msg">1 neue Nachricht von Philli</div>
     </div>
@@ -112,7 +112,7 @@ function battery(){
   const f=flow(); let p;
   if(a.zu===NO&&(sent||step>=f.length))p=40; else if(a.zu===MAYBE&&(sent||step>=f.length))p=50; else if(sent)p=100; else if(step<0)p=40; else if(step>=f.length)p=97; else p=Math.round(40+57*step/f.length);
   document.getElementById('foot').hidden=a.zu===NO&&(sent||step>=f.length);
-  document.getElementById('pct').textContent=p+' %';
+  document.getElementById('pct').textContent='Vorfreude '+p+'\u00a0%';
   document.getElementById('fill').style.width=p+'%';
 }
 function lcd(t){document.getElementById('msg').textContent=t}
@@ -142,14 +142,14 @@ function render(dir){
   const f=flow();
   if(step<0){
     lcd('1 neue Nachricht von Philli');
-    const c=card(`<p class="lbl">AKKU: 40 %</p><h2>Zeit, wieder aufzuladen.</h2>
+    const c=card(`<p class="lbl">Vorfreude: 40 %</p><h2>Zeit, wieder aufzuladen.</h2>
       <div class="inv">
         <div><b>Wann</b>Samstag, 20. Februar 2027<br>17 Uhr bis Mitternacht.<i>Wir sind immerhin nicht mehr die Jüngsten …</i></div>
         <div><b>Wo</b>TBA, Gaußstraße 136<br>Hamburg-Ottensen</div>
         <div><b>Dresscode</b>Oben Gala, unten Turnschuh.<br>Glitzer ja, Blasen nein. Tanzen: Pflicht.</div>
         <div><b>Versorgung</b>Essen &amp; Drinks: alles da.</div>
         <div><b>Geschenke</b>Mein einziger Wunsch: ihr. Mit guter Laune und Tanzlust.</div>
-        <div><b>Antworten</b>Bis 10. Januar. Neun kurze Fragen, zwei Minuten. Jede Antwort lädt den Akku.</div>
+        <div><b>Antworten</b>Bis 10. Januar. Neun kurze Fragen, zwei Minuten. Jede Antwort lädt die Vorfreude.</div>
       </div>
       <div class="nav"><button class="btn" id="go">Nachricht öffnen</button></div>`,dir);
     c.querySelector('#go').onclick=()=>go(0,1);return;
@@ -194,7 +194,7 @@ function render(dir){
 }
 
 function summary(dir){
-  const f=flow();lcd(a.zu===NO?'Akku ein anderes Mal laden.':a.zu===MAYBE?'Akku im Standby.':'Akku fast voll. Bereit zum Senden.');
+  const f=flow();lcd(a.zu===NO?'Akku ein anderes Mal laden.':a.zu===MAYBE?'Vorfreude im Standby.':'Fast voll. Bereit zum Senden.');
   const rows=f.map(q=>`<div><b>${esc(q.lbl)}</b>${esc(val(q)||'–')}</div>`).join('');
   const c=card(`<p class="lbl">Fast geschafft</p><h2>${a.zu===NO?'Schade! Trotzdem danke fürs Bescheidsagen. Ist okay.':a.zu===MAYBE?'Alles klar, kein Stress.':'Alles richtig so?'}</h2>${a.zu===MAYBE?'<p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Dann kommen die restlichen Fragen.</p>':''}
     <div class="sum">${rows}</div>
@@ -211,10 +211,10 @@ function summary(dir){
 }
 
 function thanks(){
-  lcd(a.zu===NO?'Nachricht gesendet. Schade!':a.zu===MAYBE?'Standby. Bis bald!':'Nachricht gesendet. Akku voll!');
+  lcd(a.zu===NO?'Nachricht gesendet. Schade!':a.zu===MAYBE?'Standby. Bis bald!':'Vorfreude 100 %. Wir sehen uns!');
   const first=esc((a.name||'').split(' ')[0]);
   const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach Philli schreiben.</p>`
-    :`<p class="lbl">Akku geladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Du bist auf der Liste.</h2>
+    :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
       <p class="sub">Alle Infos zum Ablauf kommen gesammelt in einer WhatsApp kurz vor der Party.</p>
       <p class="sub">Bonus-Mission: Schick Philli ein Foto von dir mit ca. 16 per WhatsApp. Je peinlicher, desto besser. Nur auf Papier? Abfotografieren reicht. Es kommt an die Gala-Fotowand.</p>`,1);
   battery();
