@@ -92,7 +92,7 @@ const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich
 const Q=[
  {id:'name',e:'1338172768',t:'text',req:true,lbl:'Zu dir',h:'Wie heißt du?',s:'Vorname reicht fürs Namensschild.',ph:'z. B. Kim',lcd:'Verbindung wird hergestellt …'},
  {id:'zu',e:'1605151457',t:'one',req:true,lbl:'Die große Frage',h:'Kommst du zur Gala?',s:'Besser is’ das.',o:[YES,MAYBE,NO],lcd:'Herzklopfen …'},
- {id:'mit',e:'1847876771',t:'one',lbl:'Plus eins',h:'Allein oder mit Partner/in?',s:'Partner/innen sind immer eingeladen. Bitte leite den Link weiter: Jede/r füllt einmal für sich aus.',o:['Allein','Mit Partner/in'],lcd:'Zweisamkeit wird geprüft'},
+ {id:'mit',e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder mit Begleitung?',s:'Du darfst gern jemanden mitbringen. Bitte leite den Link weiter: Jede/r füllt einmal für sich aus.',o:['Allein','Mit Partner/in'],lab:['Allein','Mit Begleitung'],lcd:'Gästeliste wird erweitert'},
  {id:'beg',e:'893482799',t:'text',lbl:'Plus eins',h:'Wie heißt deine Begleitung?',s:'Vorname reicht. Sie oder er füllt trotzdem selbst aus.',ph:'z. B. Alex',show:a=>a.mit==='Mit Partner/in',lcd:'Herz-Emoji gesendet'},
  {id:'essen',e:'189399144',t:'multi',other:true,lbl:'Buffet-Radar',h:'Was isst du nicht?',s:'Mehrfachwahl. Mit 40 verträgt man ja nicht mehr alles.',o:['Nix, ich esse alles','Vegetarisch','Vegan','Glutenfrei','Laktosefrei'],lcd:'Magen wird kalibriert'},
  {id:'crisis',e:'1983713763',t:'text',lbl:'Fürs Namensschild',h:'Deine Traum-Midlife-Crisis?',s:'Porsche? Tattoo? Auswandern nach Lissabon? Kommt auf dein Namensschild.',ph:'z. B. Surfen lernen in Portugal',lcd:'Krise wird geladen …'},
@@ -118,7 +118,7 @@ function battery(){
   document.getElementById('fill').style.width=p+'%';
 }
 function lcd(t){document.getElementById('msg').textContent=t}
-function val(q){const v=a[q.id];if(q.t==='multi'){const l=(v||[]).slice();if(other[q.id])l.push(other[q.id]);return l.join(', ')}return v||''}
+function val(q){const v=q.lab&&a[q.id]?q.lab[q.o.indexOf(a[q.id])]:a[q.id];if(q.t==='multi'){const l=(v||[]).slice();if(other[q.id])l.push(other[q.id]);return l.join(', ')}return v||''}
 
 function params(){
   const p=new URLSearchParams();
@@ -157,7 +157,7 @@ function render(dir){
   if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="text" id="in" maxlength="200" autocomplete="${q.id==='name'?'name':'off'}" placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
   else{
     const sel=q.t==='multi'?(a[q.id]||[]):[a[q.id]];
-    body='<div class="opts">'+q.o.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${sel.includes(o)}"><span class="k">${q.t==='multi'?(sel.includes(o)?'✓':''):i+1}</span><span>${esc(o)}</span></button>`).join('')+'</div>';
+    body='<div class="opts">'+q.o.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${sel.includes(o)}"><span class="k">${q.t==='multi'?(sel.includes(o)?'✓':''):i+1}</span><span>${esc(q.lab?q.lab[i]:o)}</span></button>`).join('')+'</div>';
     if(q.other)body+=`<input type="text" class="other" id="oth" maxlength="120" placeholder="Sonstiges …" value="${esc(other[q.id]||'')}" aria-label="Sonstiges">`;
   }
   if(q.id==='name'){
