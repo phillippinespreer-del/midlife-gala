@@ -154,7 +154,7 @@ function render(dir){
     lcd('1 neue Nachricht von Philli');
     const c=card(`<p class="lbl">Vorfreude: 40 %</p><h2>Hier lädst du die Vorfreude auf.</h2>
       <p class="sub">Deine Antworten helfen mir, die Party so vorzubereiten, dass alle den größtmöglichen Spaß haben.</p>
-      <p class="sub">Bitte bis 10. Januar antworten.</p>
+      <p class="sub">Bitte bis 10. Januar antworten. Auch absagen geht hier, falls du nicht kannst.</p>
       <div class="nav"><button class="btn" id="go">Nachricht öffnen</button></div>`,dir);
     c.querySelector('#go').onclick=()=>go(0,1);return;
   }
