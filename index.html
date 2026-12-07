@@ -142,15 +142,9 @@ function render(dir){
   const f=flow();
   if(step<0){
     lcd('1 neue Nachricht von Philli');
-    const c=card(`<p class="lbl">Vorfreude: 40 %</p><h2>Zeit, wieder aufzuladen.</h2>
-      <div class="inv">
-        <div><b>Wann</b>Samstag, 20. Februar 2027<br>17 Uhr bis Mitternacht.<i>Danach weiter auf die Piste, wer Bock hat …</i></div>
-        <div><b>Wo</b>TBA (der Raum heißt so!), Gaußstraße 136<br>Hamburg-Ottensen</div>
-        <div><b>Dresscode</b>Schick, wie du dich wohlfühlst.<br>Hauptsache tanzbar. Glitzer gern gesehen.</div>
-        <div><b>Versorgung</b>Essen &amp; Drinks: alles da.</div>
-        <div><b>Geschenke</b>Mein einziger Wunsch: ihr. Mit guter Laune und Tanzlust.</div>
-        <div><b>Antworten</b>Bis 10. Januar. Neun kurze Fragen, zwei Minuten. Jede Antwort lädt die Vorfreude.</div>
-      </div>
+    const c=card(`<p class="lbl">Vorfreude: 40 %</p><h2>Hier lädst du die Vorfreude auf.</h2>
+      <p class="sub">Ein paar kurze Fragen, zwei Minuten. Jede Antwort lädt mit.</p>
+      <p class="sub">Bitte bis 10. Januar antworten.</p>
       <div class="nav"><button class="btn" id="go">Nachricht öffnen</button></div>`,dir);
     c.querySelector('#go').onclick=()=>go(0,1);return;
   }
