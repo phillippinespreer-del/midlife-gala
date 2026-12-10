@@ -95,9 +95,9 @@ const Q=[
  {id:'mit',req:true,e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder seid ihr zu zweit?',s:'Partner/innen sind natürlich mit eingeladen. Bitte leite den Link weiter, falls deine andere Hälfte die Einladung nicht selbst bekommen hat.',o:['Allein','Mit Partner/in'],lab:['Allein','Zu zweit'],lcd:'Gästeliste wird erweitert'},
  {id:'beg',req:true,e:'893482799',t:'text',lbl:'Plus eins',h:'Wie heißt deine Begleitung?',s:'Vorname reicht. Sie oder er füllt trotzdem selbst aus.',ph:'z. B. Alex',show:a=>a.mit==='Mit Partner/in',lcd:'Herz-Emoji gesendet'},
  {id:'essen',req:true,e:'189399144',t:'multi',other:true,lbl:'Buffet-Radar',h:'Was isst du nicht?',s:'Mehrfachwahl. Mit 40 verträgt man ja nicht mehr alles.',o:['Nix, ich esse alles','Vegetarisch','Vegan','Glutenfrei','Laktosefrei'],lcd:'Buffet wird kalibriert'},
- {id:'crisis',req:true,e:'1983713763',t:'text',lbl:'Fürs Namensschild',h:'Deine Traum-Midlife-Crisis?',s:'Was würdest du tun, wenn du jetzt komplett durchdrehen dürftest? Porsche? Tattoo? Auswandern nach Lissabon? Das kommt auf dein Namensschild – für direkte Anlässe, sich besser kennenzulernen!',ph:'z. B. Surfen lernen in Portugal',lcd:'Krise wird geladen …'},
- {id:'woher',req:true,e:'1625002776',t:'multi',other:true,lbl:'Farbpunkt',h:'Woher kennst du Philli?',s:'Kommt auch aufs Namensschild, z. B. „kennt Philli vom Tanzen“. Mehrfachwahl erlaubt.',o:['Schule','Studium','Arbeit','Familie','Tanzen','Kinder / Kita / Schule der Kids'],lcd:'Erinnerungen werden sortiert'},
- {id:'bingo',req:true,e:'1060046535',t:'text',lbl:'Gala-Bingo',h:'Was hast du schon mal gemacht, das dir keiner zutraut?',s:'Ein Satz reicht (bitte geheim halten) – für ein witziges Bingo-Spiel.',ph:'Ich habe schon mal …',lcd:'Geheimnis verschlüsselt'},
+ {id:'crisis',req:true,e:'1983713763',t:'text',lbl:'Für die Fotowand',h:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s:'Das kommt in eine Sprechblase neben dein Teenie-Foto, ohne Namen. Bitte geheim halten!',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
+ {id:'foto',t:'info',lbl:'Für die Fotowand',h:'Schick Philli ein Foto von dir mit ca. 16.',s:'Per WhatsApp, bis 10. Januar. Je peinlicher, desto besser. Nur auf Papier? Abfotografieren reicht.',s2:'Auf der Party hängt dein Foto mit Nummer und Sprechblase an der Wand, ohne Namen. Am Eingang zieht jede/r eine Nummer und sucht die Person dazu.',lcd:'Fotoalbum wird geöffnet'},
+ {id:'woher',req:true,e:'1625002776',t:'multi',other:true,lbl:'Fürs Namensschild',h:'Woher kennst du Philli?',s:'Kommt auch aufs Namensschild, z. B. „kennt Philli vom Tanzen“. Mehrfachwahl erlaubt.',o:['Schule','Studium','Arbeit','Familie','Tanzen','Kinder / Kita / Schule der Kids'],lcd:'Erinnerungen werden sortiert'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Partynacht',h:'Wo schläfst du nach der Gala?',s:'Damit wir Frühstück und Heimwege planen können.',o:['Im Gastwerk (und ich bin beim Sonntagsfrühstück dabei)','In einem anderen Hotel','Zu Hause, ich wohne in Hamburg','Weiß ich noch nicht'],lcd:'Kissen wird aufgeschüttelt'},
  {id:'fr',req:true,e:'1557861873',t:'one',lbl:'Freitag, 19.02.',h:'Reist du schon am Freitag an?',s:'Dann können wir uns vielleicht schon vor der Party sehen.',o:['Nein, ich komme am Samstag','Ja, lass auf jeden Fall schon vor der Party treffen!'],lab:['Nein, ich komme am Samstag.','Ja! Lass uns auf jeden Fall schon vor der Party treffen.'],lcd:'Vorglühen wird geplant'},
@@ -126,14 +126,13 @@ function params(){
   for(const q of flow()){
     const v=a[q.id];
     if(q.t==='multi'){(v||[]).forEach(x=>p.append('entry.'+q.e,x));if(other[q.id]){p.append('entry.'+q.e,'__other_option__');p.append('entry.'+q.e+'.other_option_response',other[q.id])}}
-    else if(v)p.append('entry.'+q.e,v);
+    else if(v&&q.e)p.append('entry.'+q.e,v);
   }
   if(a.zu===NO||a.zu===MAYBE){
     // Formular verlangt diese Felder: Platzhalter, damit Absagen/Vielleicht nicht verloren gehen
     p.append('entry.1847876771','Allein');
     p.append('entry.1983713763','–');
     p.append('entry.1625002776','__other_option__');p.append('entry.1625002776.other_option_response','–');
-    p.append('entry.1060046535','–');
     p.append('entry.700431336','–');
   }
   return p;
@@ -162,7 +161,8 @@ function render(dir){
   if(step>=f.length){summary(dir);return}
   const q=f[step];lcd(q.lcd);
   let body='';
-  if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="${q.inp||'text'}" id="in" maxlength="200" ${q.inp==='email'?'inputmode="email" autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
+  if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><p>Phillis Nummer: 0175 5678228</p></div>`}
+  else if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="${q.inp||'text'}" id="in" maxlength="200" ${q.inp==='email'?'inputmode="email" autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
   else{
     const sel=q.t==='multi'?(a[q.id]||[]):[a[q.id]];
     body='<div class="opts">'+q.o.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${sel.includes(o)}"><span class="k">${q.t==='multi'?(sel.includes(o)?'✓':''):i+1}</span><span>${esc(q.lab?q.lab[i]:o)}</span></button>`).join('')+'</div>';
@@ -176,7 +176,7 @@ function render(dir){
   }
   const auto=q.t==='one';
   const c=card(`<p class="lbl">${esc(q.lbl)} · ${step+1}/${f.length}</p><h2>${esc(q.h)}${q.req?' *':''}</h2><p class="sub">${esc(q.s)}</p>${body}<p class="err" id="err"></p>
-    <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
+    <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
   const next=()=>{if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')){c.querySelector('#err').textContent='Bitte gib eine gültige Mail-Adresse ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
@@ -187,7 +187,7 @@ function render(dir){
     const i=c.querySelector('#in');
     i.oninput=()=>{a[q.id]=i.value.trim();if(nx&&!q.req)nx.textContent=a[q.id]?'Weiter':'Überspringen'};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
-  }else{
+  }else if(q.t!=='info'){
     c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const o=q.o[+b.dataset.i];
       if(q.t==='one'){a[q.id]=o;c.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));save();setTimeout(()=>go(step+1,1),260)}
@@ -200,7 +200,7 @@ function render(dir){
 
 function summary(dir){
   const f=flow();lcd(a.zu===NO?'Akku ein anderes Mal laden.':a.zu===MAYBE?'Vorfreude im Standby.':'Fast voll. Bereit zum Senden.');
-  const rows=f.map(q=>`<div><b>${esc(q.lbl)}</b>${esc(val(q)||'–')}</div>`).join('');
+  const rows=f.filter(q=>q.t!=='info').map(q=>`<div><b>${esc(q.lbl)}</b>${esc(val(q)||'–')}</div>`).join('');
   const c=card(`<p class="lbl">Fast geschafft</p><h2>${a.zu===NO?'Schade! Trotzdem danke fürs Bescheidsagen. Ist okay.':a.zu===MAYBE?'Alles klar, kein Stress.':'Alles richtig so?'}</h2>${a.zu===MAYBE?'<p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Dann kommen die restlichen Fragen.</p>':''}
     <div class="sum">${rows}</div>
     <p class="err"></p><div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button><button class="btn" id="send">Absenden</button></div>`,dir);
@@ -221,7 +221,7 @@ function thanks(){
   const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
       <p class="sub">Alle Infos zum Ablauf kommen gesammelt per Mail kurz vor der Party.</p>
-      <p class="sub">Bonus-Mission: Schick Philli ein Foto von dir mit ca. 16 per WhatsApp. Je peinlicher, desto besser. Nur auf Papier? Abfotografieren reicht. Es kommt an die Gala-Fotowand.</p>`,1);
+      <p class="sub">Nicht vergessen: Dein Foto mit ca. 16 per WhatsApp an Philli (0175 5678228), bis 10. Januar. Sonst fehlst du an der Fotowand!</p>`,1);
   battery();
 }
 
