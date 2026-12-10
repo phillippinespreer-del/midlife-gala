@@ -218,9 +218,9 @@ function summary(dir){
 function thanks(){
   lcd(a.zu===NO?'Nachricht gesendet. Schade!':a.zu===MAYBE?'Standby. Bis bald!':'Vorfreude 100 %. Wir sehen uns!');
   const first=esc((a.name||'').split(' ')[0]);
-  const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach Philli schreiben.</p>`
+  const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
-      <p class="sub">Alle Infos zum Ablauf kommen gesammelt in einer WhatsApp kurz vor der Party.</p>
+      <p class="sub">Alle Infos zum Ablauf kommen gesammelt per Mail kurz vor der Party.</p>
       <p class="sub">Bonus-Mission: Schick Philli ein Foto von dir mit ca. 16 per WhatsApp. Je peinlicher, desto besser. Nur auf Papier? Abfotografieren reicht. Es kommt an die Gala-Fotowand.</p>`,1);
   battery();
 }
