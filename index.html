@@ -100,7 +100,8 @@ const Q=[
  {id:'bingo',req:true,e:'1060046535',t:'text',lbl:'Gala-Bingo',h:'Was hast du schon mal gemacht, das dir keiner zutraut?',s:'Ein Satz reicht (bitte geheim halten) – für ein witziges Bingo-Spiel.',ph:'Ich habe schon mal …',lcd:'Geheimnis verschlüsselt'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Partynacht',h:'Wo schläfst du nach der Gala?',s:'Damit wir Frühstück und Heimwege planen können.',o:['Im Gastwerk (und ich bin beim Sonntagsfrühstück dabei)','In einem anderen Hotel','Zu Hause, ich wohne in Hamburg','Weiß ich noch nicht'],lcd:'Kissen wird aufgeschüttelt'},
- {id:'fr',req:true,e:'1557861873',t:'one',lbl:'Freitag, 19.02.',h:'Reist du schon am Freitag an?',s:'Dann können wir uns vielleicht schon vor der Party sehen.',o:['Nein, ich komme am Samstag','Ja, lass auf jeden Fall schon vor der Party treffen!'],lab:['Nein, ich komme am Samstag.','Ja! Lass uns auf jeden Fall schon vor der Party treffen.'],lcd:'Vorglühen wird geplant'}
+ {id:'fr',req:true,e:'1557861873',t:'one',lbl:'Freitag, 19.02.',h:'Reist du schon am Freitag an?',s:'Dann können wir uns vielleicht schon vor der Party sehen.',o:['Nein, ich komme am Samstag','Ja, lass auf jeden Fall schon vor der Party treffen!'],lab:['Nein, ich komme am Samstag.','Ja! Lass uns auf jeden Fall schon vor der Party treffen.'],lcd:'Vorglühen wird geplant'},
+ {id:'mail',req:true,e:'700431336',t:'text',inp:'email',lbl:'Letzte Frage',h:'Deine Mail-Adresse?',s:'Darüber schicke ich dir vor der Party alle Infos zu Ablauf, Essen und Hotel.',ph:'name@beispiel.de',lcd:'Postfach wird gesucht'}
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
@@ -126,7 +127,6 @@ function params(){
     const v=a[q.id];
     if(q.t==='multi'){(v||[]).forEach(x=>p.append('entry.'+q.e,x));if(other[q.id]){p.append('entry.'+q.e,'__other_option__');p.append('entry.'+q.e+'.other_option_response',other[q.id])}}
     else if(v)p.append('entry.'+q.e,v);
-    if(q.id==='name'&&a.mail)p.append('entry.700431336',a.mail);
   }
   if(a.zu===NO||a.zu===MAYBE){
     // Formular verlangt diese Felder: Platzhalter, damit Absagen/Vielleicht nicht verloren gehen
@@ -134,6 +134,7 @@ function params(){
     p.append('entry.1983713763','–');
     p.append('entry.1625002776','__other_option__');p.append('entry.1625002776.other_option_response','–');
     p.append('entry.1060046535','–');
+    p.append('entry.700431336','–');
   }
   return p;
 }
@@ -161,14 +162,11 @@ function render(dir){
   if(step>=f.length){summary(dir);return}
   const q=f[step];lcd(q.lcd);
   let body='';
-  if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="text" id="in" maxlength="200" autocomplete="${q.id==='name'?'name':'off'}" placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
+  if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="${q.inp||'text'}" id="in" maxlength="200" ${q.inp==='email'?'inputmode="email" autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
   else{
     const sel=q.t==='multi'?(a[q.id]||[]):[a[q.id]];
     body='<div class="opts">'+q.o.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${sel.includes(o)}"><span class="k">${q.t==='multi'?(sel.includes(o)?'✓':''):i+1}</span><span>${esc(q.lab?q.lab[i]:o)}</span></button>`).join('')+'</div>';
     if(q.other)body+=`<input type="text" class="other" id="oth" maxlength="120" placeholder="Sonstiges …" value="${esc(other[q.id]||'')}" aria-label="Sonstiges">`;
-  }
-  if(q.id==='name'){
-    body+=`<label for="mail" class="ml">Deine Mail-Adresse</label><p class="sub" style="margin-top:4px">Darüber schicke ich dir später die Infos.</p><input type="email" id="mail" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@beispiel.de" value="${esc(a.mail||'')}">`;
   }
   if(q.id==='beg'){
     const msg='Philli wird 40 und lädt dich zur Midlife Crisis Gala ein! Bitte füll das hier selbst aus: '+PAGE;
@@ -181,15 +179,14 @@ function render(dir){
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
-  const next=()=>{if(q.id==='name'&&a.name&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')){c.querySelector('#err').textContent='Bitte gib eine gültige Mail-Adresse ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
+  const next=()=>{if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')){c.querySelector('#err').textContent='Bitte gib eine gültige Mail-Adresse ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
   if(nx)nx.onclick=next;
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};
   if(q.t==='text'){
     const i=c.querySelector('#in');
     i.oninput=()=>{a[q.id]=i.value.trim();if(nx&&!q.req)nx.textContent=a[q.id]?'Weiter':'Überspringen'};
-    i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const mm=c.querySelector('#mail');if(mm&&!a.mail)mm.focus();else next()}};
-    const m=c.querySelector('#mail');if(m){m.oninput=()=>{a.mail=m.value.trim()};m.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}}}
+    i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
   }else{
     c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const o=q.o[+b.dataset.i];
@@ -203,7 +200,7 @@ function render(dir){
 
 function summary(dir){
   const f=flow();lcd(a.zu===NO?'Akku ein anderes Mal laden.':a.zu===MAYBE?'Vorfreude im Standby.':'Fast voll. Bereit zum Senden.');
-  const rows=f.map(q=>`<div><b>${esc(q.lbl)}</b>${esc(val(q)||'–')}${q.id==='name'&&a.mail?'<br>'+esc(a.mail):''}</div>`).join('');
+  const rows=f.map(q=>`<div><b>${esc(q.lbl)}</b>${esc(val(q)||'–')}</div>`).join('');
   const c=card(`<p class="lbl">Fast geschafft</p><h2>${a.zu===NO?'Schade! Trotzdem danke fürs Bescheidsagen. Ist okay.':a.zu===MAYBE?'Alles klar, kein Stress.':'Alles richtig so?'}</h2>${a.zu===MAYBE?'<p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Dann kommen die restlichen Fragen.</p>':''}
     <div class="sum">${rows}</div>
     <p class="err"></p><div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button><button class="btn" id="send">Absenden</button></div>`,dir);
